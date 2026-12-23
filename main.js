@@ -202,7 +202,7 @@ async function getJSON(u) { const r = await net.fetch(u, { headers: { Accept: "a
 // ¿hay una versión nueva de la app de Windows (la carcasa)? → abre la página de descarga
 async function checkShell() {
   try {
-    const j = await getJSON(`https://api.github.com/repos/${WIN_REPO}/releases/latest`), v = String(j.tag_name || "").replace(/^[vV]/, "");
+    const j = await getJSON(`https://api.github.com/repos/${WIN_REPO}/releases/latest`), v = String(j.tag_name || "").replace(/^[vV]\.?/, "");
     if (!v || cmp(v, app.getVersion()) <= 0) return false;
     const b = await dialog.showMessageBox(win, { title: L("updt", "Versión nueva disponible"), message: L("updt", "Versión nueva disponible"), detail: L("updsh", "La versión %v necesita instalar la app de nuevo.").replace("%v", v), buttons: [L("updb", "Actualizar"), L("updl", "Más tarde")], defaultId: 0, cancelId: 1 });
     if (b.response === 0) shell.openExternal(j.html_url || `https://github.com/${WIN_REPO}/releases/latest`);
@@ -213,7 +213,7 @@ async function checkUpdates(manual) {
   if (await checkShell()) return;
   const fail = () => { if (manual) dialog.showMessageBox(win, { message: L("updfail", "No se pudo comprobar si hay actualizaciones."), title: ".workout designer" }) };
   try {
-    const j = await getJSON(`https://api.github.com/repos/${REPO}/releases/latest`), latest = String(j.tag_name || "").replace(/^[vV]/, "");
+    const j = await getJSON(`https://api.github.com/repos/${REPO}/releases/latest`), latest = String(j.tag_name || "").replace(/^[vV]\.?/, "");
     if (cmp(pageVersion, latest) >= 0) { if (manual) dialog.showMessageBox(win, { message: L("updok", "Ya tienes la última versión."), title: ".workout designer" }); return }
     const a = (j.assets || []).find(x => x.name === "index.html"); if (!a) return fail();
     const r = await net.fetch(a.browser_download_url); if (r.status !== 200) return fail();

@@ -32,7 +32,8 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           echo "package.json: $V / Etiqueta: $TAG"
-          [ "v$V" = "$TAG" ] || { echo "La etiqueta no coincide con la version de package.json"; exit 1; }
+          T=$(echo "$TAG" | sed -E 's/^[vV]\.?//')   # acepta v1.0.0 y v.1.0.0
+          [ "$V" = "$T" ] || { echo "La etiqueta no coincide con la version de package.json"; exit 1; }
       - name: Instalar y compilar
         shell: bash
         run: |
