@@ -1,0 +1,55 @@
+name: Build Windows
+
+# Cada push a main compila (los .exe quedan 7 días en Actions > Artifacts).
+# Una etiqueta v* (p. ej. v1.0.0) además publica un Release con los .exe.
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Descargar la pagina del ultimo Release del Mac (beltxo84/.workout)
+        shell: bash
+        run: |
+          mkdir -p app
+          curl -fsSL -o app/index.html https://github.com/beltxo84/.workout/releases/latest/download/index.html
+          grep -o 'name="app-version" content="[^"]*"' app/index.html
+      - name: Comprobar que la etiqueta coincide con la version de package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "package.json: $V / Etiqueta: $TAG"
+          [ "v$V" = "$TAG" ] || { echo "La etiqueta no coincide con la version de package.json"; exit 1; }
+      - name: Instalar y compilar
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkoutDesigner-Windows
+          retention-days: 7
+          path: |
+            dist/WorkoutDesigner-Windows-instalador.exe
+            dist/WorkoutDesigner-Windows-portable.exe
+      - name: Publicar el Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/WorkoutDesigner-Windows-instalador.exe
+            dist/WorkoutDesigner-Windows-portable.exe
+          generate_release_notes: true
