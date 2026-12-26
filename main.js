@@ -10,7 +10,7 @@ const { patchHTML } = require("./patch");
 const REPO = "beltxo84/.workout";            // de aquí salen las páginas nuevas (Releases del Mac)
 const WIN_REPO = "beltxo84/.workout-windows";  // de aquí salen las versiones nuevas de la app de Windows
 // Nivel del puente que implementa esta carcasa (se compara con <meta name="min-shell"> de la página).
-const BRIDGE = "1.9.3";
+const BRIDGE = "2.1.0";
 const ORIGIN = "app://workout/";
 
 protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
@@ -266,6 +266,11 @@ function buildMenu() {
       { type: "separator" },
       it(L("plib", "Planes de entrenamiento guardados"), "", run("planMenu('lib')"))
     ] },
+    // Equipamiento (página 2.1.0): solo si la página lo trae (manda la etiqueta «eq»)
+    ...(labels.eq ? [{ label: L("eq", "Equipamiento"), submenu: [
+      it(L("eqnew", "Registrar nuevo equipamiento…"), "CmdOrCtrl+Alt+E", run("eqNew()")),
+      it(L("eqlist", "Ver equipamiento registrado"), "CmdOrCtrl+Shift+E", run("eqList()"))
+    ] }] : []),
     { label: L("help", "Ayuda"), submenu: [
       it(L("compat", "Compatibilidad de la app"), "", run("showCompat()")),
       it(L("upd", "Buscar actualizaciones…"), "", () => checkUpdates(true)),

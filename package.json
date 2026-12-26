@@ -1,7 +1,7 @@
 {
   "name": "workout-designer",
   "productName": ".workout designer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": ".workout designer para Windows",
   "author": "beltxo84",
   "main": "main.js",

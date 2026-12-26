@@ -16,7 +16,7 @@ Carcasa **Electron** que carga la MISMA página que la app de Mac (`index.html`)
 - `main.js`: ventanas (visor, tramos, gráficas), menú, archivos, sincronización con carpeta, tema y actualizaciones.
   - Páginas nuevas: desde los Releases del Mac (se actualiza sin reinstalar, como en el Mac).
   - App nueva de Windows: desde los Releases de este repositorio (avisa y abre la descarga).
-  - `BRIDGE = "1.9.3"`: nivel del puente. Si una página pide un `min-shell` mayor, hay que publicar aquí una versión nueva de la app.
+  - `BRIDGE = "2.1.0"`: nivel del puente. Si una página pide un `min-shell` mayor, hay que publicar aquí una versión nueva de la app.
 - `preload.js`: el puente.
 
 ## Publicar una versión
